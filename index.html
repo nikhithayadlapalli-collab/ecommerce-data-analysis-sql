@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>E-Commerce Data Analysis | SQL Dashboard - Sai Nikhitha Yadlapalli</title>
+    <style>
+        :root {
+            --primary: #1e3a8a;
+            --primary-light: #eff6ff;
+            --accent: #2563eb;
+            --bg: #f8fafc;
+            --card: #ffffff;
+            --text: #0f172a;
+            --muted: #64748b;
+            --border: #e2e8f0;
+            --code-bg: #1e293b;
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; }
+        body { background: var(--bg); color: var(--text); line-height: 1.6; }
+        header { background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 100%); color: white; padding: 2.5rem 1.5rem; }
+        .container { max-width: 1100px; margin: 0 auto; padding: 0 1.5rem; }
+        .header-top { display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 1rem; }
+        .badge { display: inline-block; background: rgba(255,255,255,0.15); padding: 0.3rem 0.8rem; border-radius: 999px; font-size: 0.8rem; font-weight: 600; margin-bottom: 0.75rem; letter-spacing: 0.5px; }
+        h1 { font-size: 1.9rem; font-weight: 700; margin-bottom: 0.4rem; }
+        .subtitle { color: #cbd5e1; font-size: 1rem; max-width: 700px; }
+        .btn-github { display: inline-flex; align-items: center; gap: 0.5rem; background: #ffffff; color: #0f172a; text-decoration: none; padding: 0.65rem 1.2rem; border-radius: 8px; font-weight: 600; font-size: 0.9rem; transition: transform 0.15s; box-shadow: 0 4px 6px rgba(0,0,0,0.1); }
+        .btn-github:hover { transform: translateY(-2px); background: #f1f5f9; }
+        
+        .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 1.2rem; margin: -1.8rem auto 2rem; }
+        .kpi-card { background: var(--card); padding: 1.4rem; border-radius: 12px; box-shadow: 0 4px 12px rgba(15, 23, 42, 0.06); border: 1px solid var(--border); }
+        .kpi-label { font-size: 0.82rem; color: var(--muted); font-weight: 600; text-transform: uppercase; letter-spacing: 0.4px; }
+        .kpi-value { font-size: 1.75rem; font-weight: 700; color: var(--primary); margin: 0.3rem 0; }
+        .kpi-sub { font-size: 0.82rem; color: #16a34a; font-weight: 500; }
+
+        .section-title { font-size: 1.25rem; font-weight: 700; margin: 2rem 0 1rem; color: var(--text); display: flex; align-items: center; gap: 0.5rem; }
+        .schema-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 1rem; margin-bottom: 2rem; }
+        .schema-card { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 1.1rem; }
+        .schema-card h3 { font-size: 1rem; color: var(--accent); margin-bottom: 0.5rem; font-family: monospace; }
+        .schema-cols { font-size: 0.85rem; color: var(--muted); }
+        .schema-cols span { display: inline-block; background: #f1f5f9; color: #334155; padding: 0.15rem 0.5rem; border-radius: 4px; margin: 0.2rem 0.2rem 0 0; font-family: monospace; }
+
+        .query-card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; margin-bottom: 1.5rem; overflow: hidden; box-shadow: 0 2px 6px rgba(0,0,0,0.03); }
+        .query-header { padding: 1.1rem 1.4rem; background: #f8fafc; border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.5rem; }
+        .query-title { font-weight: 700; font-size: 1.05rem; color: var(--text); }
+        .sql-tag { background: var(--primary-light); color: var(--accent); font-size: 0.75rem; font-weight: 600; padding: 0.25rem 0.6rem; border-radius: 6px; font-family: monospace; }
+        .query-body { padding: 1.4rem; }
+        
+        details { margin-bottom: 1rem; }
+        summary { cursor: pointer; font-size: 0.88rem; font-weight: 600; color: var(--accent); user-select: none; margin-bottom: 0.5rem; }
+        pre { background: var(--code-bg); color: #e2e8f0; padding: 1rem; border-radius: 8px; overflow-x: auto; font-size: 0.84rem; font-family: 'Consolas', monospace; line-height: 1.5; }
+        
+        .table-wrap { overflow-x: auto; }
+        table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+        th { background: #f1f5f9; color: #334155; text-align: left; padding: 0.7rem 0.9rem; font-weight: 600; border-bottom: 2px solid var(--border); }
+        td { padding: 0.65rem 0.9rem; border-bottom: 1px solid var(--border); }
+        tr:last-child td { border-bottom: none; }
+        tr:hover td { background: #f8fafc; }
+        .pill-high { background: #dcfce7; color: #166534; padding: 0.2rem 0.6rem; border-radius: 999px; font-size: 0.8rem; font-weight: 600; }
+        .pill-reg { background: #dbeafe; color: #1e40af; padding: 0.2rem 0.6rem; border-radius: 999px; font-size: 0.8rem; font-weight: 600; }
+        .pill-occ { background: #f1f5f9; color: #475569; padding: 0.2rem 0.6rem; border-radius: 999px; font-size: 0.8rem; font-weight: 600; }
+
+        footer { text-align: center; padding: 2rem 1rem; color: var(--muted); font-size: 0.88rem; border-top: 1px solid var(--border); margin-top: 3rem; }
+    </style>
+</head>
+<body>
+
+<header>
+    <div class="container">
+        <div class="header-top">
+            <div>
+                <div class="badge">SQL DATA ANALYTICS PROJECT</div>
+                <h1>E-Commerce Sales & Customer Behavior Analysis</h1>
+                <p class="subtitle">Relational database schema design, data cleaning, and business intelligence queries analyzing net revenue, product categories, customer segments, and order cancellation rates.</p>
+            </div>
+            <a href="https://github.com/nikhithayadlapalli-collab/ecommerce-data-analysis-sql" target="_blank" class="btn-github">
+                View SQL Source Code on GitHub ↗
+            </a>
+        </div>
+    </div>
+</header>
+
+<div class="container">
+    <!-- KPI Summary -->
+    <div class="kpi-grid">
+        <div class="kpi-card">
+            <div class="kpi-label">Total Net Revenue</div>
+            <div class="kpi-value">₹37,750</div>
+            <div class="kpi-sub">Across 9 delivered orders</div>
+        </div>
+        <div class="kpi-card">
+            <div class="kpi-label">Top Revenue Category</div>
+            <div class="kpi-value">Electronics</div>
+            <div class="kpi-sub">₹25,900 (68.6% share)</div>
+        </div>
+        <div class="kpi-card">
+            <div class="kpi-label">Leading City</div>
+            <div class="kpi-value">Bengaluru</div>
+            <div class="kpi-sub">₹9,500 net sales</div>
+        </div>
+        <div class="kpi-card">
+            <div class="kpi-label">Cancellation Rate</div>
+            <div class="kpi-value">10.00%</div>
+            <div class="kpi-sub">1 cancelled out of 10 orders</div>
+        </div>
+    </div>
+
+    <!-- Database Schema -->
+    <h2 class="section-title">Relational Database Schema (3 Normalized Tables)</h2>
+    <div class="schema-grid">
+        <div class="schema-card">
+            <h3>customers</h3>
+            <div class="schema-cols">
+                <span>customer_id (PK)</span><span>customer_name</span><span>city</span><span>signup_date</span>
+            </div>
+        </div>
+        <div class="schema-card">
+            <h3>products</h3>
+            <div class="schema-cols">
+                <span>product_id (PK)</span><span>product_name</span><span>category</span><span>unit_price</span>
+            </div>
+        </div>
+        <div class="schema-card">
+            <h3>orders</h3>
+            <div class="schema-cols">
+                <span>order_id (PK)</span><span>customer_id (FK)</span><span>product_id (FK)</span><span>order_date</span><span>quantity</span><span>discount</span><span>order_status</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Query Outputs -->
+    <h2 class="section-title">SQL Query Execution Results</h2>
+
+    <!-- Q1 -->
+    <div class="query-card">
+        <div class="query-header">
+            <span class="query-title">Q1. Total Net Revenue & Delivered Orders</span>
+            <span class="sql-tag">INNER JOIN • SUM • COUNT • WHERE</span>
+        </div>
+        <div class="query-body">
+            <details>
+                <summary>Show SQL Query</summary>
+                <pre>SELECT 
+    COUNT(o.order_id) AS total_delivered_orders,
+    SUM((p.unit_price * o.quantity) - o.discount) AS total_net_revenue
+FROM orders o
+JOIN products p ON o.product_id = p.product_id
+WHERE o.order_status = 'Delivered';</pre>
+            </details>
+            <div class="table-wrap">
+                <table>
+                    <thead><tr><th>total_delivered_orders</th><th>total_net_revenue (₹)</th></tr></thead>
+                    <tbody><tr><td>9</td><td>37,750.00</td></tr></tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- Q2 -->
+    <div class="query-card">
+        <div class="query-header">
+            <span class="query-title">Q2. Category-Wise Revenue & Units Sold</span>
+            <span class="sql-tag">GROUP BY • ORDER BY DESC</span>
+        </div>
+        <div class="query-body">
+            <details>
+                <summary>Show SQL Query</summary>
+                <pre>SELECT 
+    p.category,
+    SUM(o.quantity) AS total_units_sold,
+    SUM((p.unit_price * o.quantity) - o.discount) AS category_revenue
+FROM orders o
+JOIN products p ON o.product_id = p.product_id
+WHERE o.order_status = 'Delivered'
+GROUP BY p.category
+ORDER BY category_revenue DESC;</pre>
+            </details>
+            <div class="table-wrap">
+                <table>
+                    <thead><tr><th>category</th><th>total_units_sold</th><th>category_revenue (₹)</th></tr></thead>
+                    <tbody>
+                        <tr><td>Electronics</td><td>7</td><td>25,900.00</td></tr>
+                        <tr><td>Accessories</td><td>5</td><td>5,750.00</td></tr>
+                        <tr><td>Apparel</td><td>3</td><td>3,300.00</td></tr>
+                        <tr><td>Footwear</td><td>1</td><td>2,800.00</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- Q3 -->
+    <div class="query-card">
+        <div class="query-header">
+            <span class="query-title">Q3. City-Wise Sales Performance</span>
+            <span class="sql-tag">MULTI-TABLE JOIN • COUNT DISTINCT</span>
+        </div>
+        <div class="query-body">
+            <details>
+                <summary>Show SQL Query</summary>
+                <pre>SELECT 
+    c.city,
+    COUNT(DISTINCT o.customer_id) AS active_customers,
+    SUM((p.unit_price * o.quantity) - o.discount) AS city_revenue
+FROM orders o
+JOIN customers c ON o.customer_id = c.customer_id
+JOIN products p ON o.product_id = p.product_id
+WHERE o.order_status = 'Delivered'
+GROUP BY c.city
+ORDER BY city_revenue DESC;</pre>
+            </details>
+            <div class="table-wrap">
+                <table>
+                    <thead><tr><th>city</th><th>active_customers</th><th>city_revenue (₹)</th></tr></thead>
+                    <tbody>
+                        <tr><td>Bengaluru</td><td>1</td><td>9,500.00</td></tr>
+                        <tr><td>Hyderabad</td><td>2</td><td>13,000.00</td></tr>
+                        <tr><td>Mumbai</td><td>1</td><td>8,500.00</td></tr>
+                        <tr><td>Visakhapatnam</td><td>1</td><td>3,450.00</td></tr>
+                        <tr><td>Chennai</td><td>1</td><td>3,300.00</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- Q4 -->
+    <div class="query-card">
+        <div class="query-header">
+            <span class="query-title">Q4. Customer Spending Segmentation</span>
+            <span class="sql-tag">CASE WHEN • CONDITIONAL TIERING</span>
+        </div>
+        <div class="query-body">
+            <details>
+                <summary>Show SQL Query</summary>
+                <pre>SELECT 
+    c.customer_id,
+    c.customer_name,
+    SUM((p.unit_price * o.quantity) - o.discount) AS total_spent,
+    CASE 
+        WHEN SUM((p.unit_price * o.quantity) - o.discount) >= 8000 THEN 'High-Value Customer'
+        WHEN SUM((p.unit_price * o.quantity) - o.discount) BETWEEN 4000 AND 7999 THEN 'Regular Customer'
+        ELSE 'Occasional Buyer'
+    END AS customer_segment
+FROM customers c
+JOIN orders o ON c.customer_id = o.customer_id
+JOIN products p ON o.product_id = p.product_id
+WHERE o.order_status = 'Delivered'
+GROUP BY c.customer_id, c.customer_name
+ORDER BY total_spent DESC;</pre>
+            </details>
+            <div class="table-wrap">
+                <table>
+                    <thead><tr><th>customer_id</th><th>customer_name</th><th>total_spent (₹)</th><th>customer_segment</th></tr></thead>
+                    <tbody>
+                        <tr><td>102</td><td>Rahul Verma</td><td>9,500.00</td><td><span class="pill-high">High-Value Customer</span></td></tr>
+                        <tr><td>101</td><td>Ananya Sharma</td><td>9,400.00</td><td><span class="pill-high">High-Value Customer</span></td></tr>
+                        <tr><td>105</td><td>Sneha Patel</td><td>8,500.00</td><td><span class="pill-high">High-Value Customer</span></td></tr>
+                        <tr><td>106</td><td>Vikram Joshi</td><td>3,600.00</td><td><span class="pill-occ">Occasional Buyer</span></td></tr>
+                        <tr><td>104</td><td>Karthik Reddy</td><td>3,450.00</td><td><span class="pill-occ">Occasional Buyer</span></td></tr>
+                        <tr><td>103</td><td>Priya Nair</td><td>3,300.00</td><td><span class="pill-occ">Occasional Buyer</span></td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- Q5 -->
+    <div class="query-card">
+        <div class="query-header">
+            <span class="query-title">Q5. Monthly Revenue Trend</span>
+            <span class="sql-tag">SUBSTR • TIME-SERIES AGGREGATION</span>
+        </div>
+        <div class="query-body">
+            <details>
+                <summary>Show SQL Query</summary>
+                <pre>SELECT 
+    SUBSTR(CAST(o.order_date AS VARCHAR(10)), 1, 7) AS order_month,
+    COUNT(o.order_id) AS orders_count,
+    SUM((p.unit_price * o.quantity) - o.discount) AS monthly_revenue
+FROM orders o
+JOIN products p ON o.product_id = p.product_id
+WHERE o.order_status = 'Delivered'
+GROUP BY SUBSTR(CAST(o.order_date AS VARCHAR(10)), 1, 7)
+ORDER BY order_month;</pre>
+            </details>
+            <div class="table-wrap">
+                <table>
+                    <thead><tr><th>order_month</th><th>orders_count</th><th>monthly_revenue (₹)</th></tr></thead>
+                    <tbody>
+                        <tr><td>2026-04</td><td>3</td><td>14,900.00</td></tr>
+                        <tr><td>2026-05</td><td>2</td><td>10,800.00</td></tr>
+                        <tr><td>2026-06</td><td>3</td><td>9,250.00</td></tr>
+                        <tr><td>2026-07</td><td>1</td><td>2,800.00</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- Q6 -->
+    <div class="query-card">
+        <div class="query-header">
+            <span class="query-title">Q6. Top-Selling Product Within Each Category</span>
+            <span class="sql-tag">WINDOW FUNCTION • RANK() OVER</span>
+        </div>
+        <div class="query-body">
+            <details>
+                <summary>Show SQL Query</summary>
+                <pre>SELECT 
+    category,
+    product_name,
+    product_revenue,
+    RANK() OVER (PARTITION BY category ORDER BY product_revenue DESC) AS category_rank
+FROM (
+    SELECT 
+        p.category,
+        p.product_name,
+        SUM((p.unit_price * o.quantity) - o.discount) AS product_revenue
+    FROM orders o
+    JOIN products p ON o.product_id = p.product_id
+    WHERE o.order_status = 'Delivered'
+    GROUP BY p.category, p.product_name
+) ranked_products;</pre>
+            </details>
+            <div class="table-wrap">
+                <table>
+                    <thead><tr><th>category</th><th>product_name</th><th>product_revenue (₹)</th><th>category_rank</th></tr></thead>
+                    <tbody>
+                        <tr><td>Electronics</td><td>Wireless Noise-Canceling Headphones</td><td>12,800.00</td><td>1</td></tr>
+                        <tr><td>Electronics</td><td>Mechanical Gaming Keyboard</td><td>10,900.00</td><td>2</td></tr>
+                        <tr><td>Electronics</td><td>Smart Fitness Band</td><td>2,200.00</td><td>3</td></tr>
+                        <tr><td>Accessories</td><td>Ergonomic Laptop Stand</td><td>5,750.00</td><td>1</td></tr>
+                        <tr><td>Apparel</td><td>Cotton Casual Shirt</td><td>3,300.00</td><td>1</td></tr>
+                        <tr><td>Footwear</td><td>Running Sports Shoes</td><td>2,800.00</td><td>1</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- Q7 -->
+    <div class="query-card">
+        <div class="query-header">
+            <span class="query-title">Q7. Order Cancellation Rate (%)</span>
+            <span class="sql-tag">ROUND • CONDITIONAL SUM</span>
+        </div>
+        <div class="query-body">
+            <details>
+                <summary>Show SQL Query</summary>
+                <pre>SELECT 
+    ROUND(
+        100.0 * SUM(CASE WHEN order_status = 'Cancelled' THEN 1 ELSE 0 END) / COUNT(*), 
+        2
+    ) AS cancellation_rate_percent
+FROM orders;</pre>
+            </details>
+            <div class="table-wrap">
+                <table>
+                    <thead><tr><th>cancellation_rate_percent (%)</th></tr></thead>
+                    <tbody><tr><td>10.00</td></tr></tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+</div>
+
+<footer>
+    Built by <strong>Sai Nikhitha Yadlapalli</strong> • Data Analytics Portfolio Project (SQL)
+</footer>
+
+</body>
+</html>
